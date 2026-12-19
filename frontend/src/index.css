@@ -1,0 +1,359 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Rajdhani:wght@400;500;600;700&display=swap');
+
+:root {
+  font-family: 'Rajdhani', sans-serif;
+  color: #f4eee2;
+  background: #11120f;
+  font-synthesis: none;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 50% 20%, #302316 0%, transparent 55%),
+    #11120f;
+}
+
+button, input, textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.app {
+  min-height: 100vh;
+  position: relative;
+  overflow: hidden;
+}
+
+.navbar {
+  height: 78px;
+  padding: 0 8%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #4b3a21;
+  background: rgba(15, 16, 13, 0.95);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #f5a623;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.nav-status {
+  color: #a99c83;
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+
+.status-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 9px;
+  border-radius: 50%;
+  background: #e99c26;
+  box-shadow: 0 0 10px #e99c26;
+}
+
+.container {
+  width: min(1100px, 88%);
+  margin: auto;
+}
+
+.hero {
+  padding: 105px 0 95px;
+  text-align: center;
+}
+
+.classified, .section-label {
+  color: #e9a42f;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 11px;
+  letter-spacing: 3px;
+}
+
+.classified {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.hero h1 {
+  margin: 27px 0 18px;
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(35px, 6vw, 65px);
+  line-height: 1.25;
+  letter-spacing: 3px;
+}
+
+.hero h1 span {
+  color: #e9a42f;
+}
+
+.hero p {
+  color: #b6ad9d;
+  font-size: 19px;
+  line-height: 1.7;
+}
+
+.create-btn {
+  margin-top: 32px;
+  padding: 15px 25px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1px solid #e9a42f;
+  background: #e9a42f;
+  color: #17130d;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  transition: 0.25s;
+}
+
+.create-btn:hover {
+  background: transparent;
+  color: #e9a42f;
+  box-shadow: 0 0 20px #e9a42f35;
+}
+
+.archive {
+  padding-bottom: 90px;
+}
+
+.archive-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  margin-bottom: 28px;
+}
+
+.archive-heading h2, .blog-form h2 {
+  margin-top: 9px;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 24px;
+}
+
+.record-count {
+  color: #d9a34b;
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  margin-bottom: 28px;
+  border: 1px solid #493a25;
+  background: #191a16;
+  color: #e9a42f;
+}
+
+.search-box input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: white;
+  font-size: 16px;
+}
+
+.blog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 22px;
+}
+
+.blog-card {
+  min-height: 220px;
+  padding: 25px;
+  border: 1px solid #493a25;
+  border-top: 3px solid #d9972c;
+  background: linear-gradient(145deg, #25231c, #171813);
+  transition: 0.25s;
+}
+
+.blog-card:hover {
+  transform: translateY(-5px);
+  border-color: #d9972c;
+}
+
+.record-label {
+  color: #c18c37;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+.blog-card h3 {
+  margin: 18px 0 12px;
+  font-size: 23px;
+  color: #f4eee2;
+}
+
+.blog-card p {
+  color: #b8ad9a;
+  font-size: 17px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 25px;
+  padding-top: 15px;
+  border-top: 1px solid #413624;
+  color: #a99c83;
+  font-size: 14px;
+}
+
+.card-footer button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border: none;
+  background: transparent;
+  color: #e9a42f;
+}
+
+.empty-state {
+  padding: 65px 15px;
+  text-align: center;
+  border: 1px dashed #59452a;
+  color: #d59b37;
+}
+
+.empty-state h3 {
+  margin: 17px 0 9px;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 14px;
+}
+
+.empty-state p {
+  color: #aaa08e;
+  font-size: 16px;
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: #000b;
+}
+
+.blog-form {
+  position: relative;
+  width: min(500px, 100%);
+  padding: 35px;
+  border: 1px solid #b17d29;
+  background: #1b1c17;
+  box-shadow: 0 0 45px #e9a42f20;
+}
+
+.blog-form h2 {
+  margin-bottom: 25px;
+}
+
+.blog-form input, .blog-form textarea {
+  width: 100%;
+  margin-bottom: 17px;
+  padding: 14px;
+  border: 1px solid #554329;
+  outline: none;
+  background: #11120f;
+  color: white;
+  font-size: 16px;
+}
+
+.blog-form input:focus, .blog-form textarea:focus {
+  border-color: #e9a42f;
+}
+
+.blog-form textarea {
+  min-height: 150px;
+  resize: vertical;
+}
+
+.close-btn {
+  position: absolute;
+  top: 17px;
+  right: 17px;
+  border: none;
+  background: transparent;
+  color: #e9a42f;
+}
+
+.blog-form .create-btn {
+  width: 100%;
+  margin-top: 5px;
+}
+
+footer {
+  padding: 25px 10px;
+  border-top: 1px solid #40321f;
+  text-align: center;
+  color: #99886b;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+@media (max-width: 600px) {
+  .navbar {
+    padding: 0 5%;
+  }
+
+  .brand {
+    font-size: 14px;
+    letter-spacing: 1px;
+  }
+
+  .nav-status {
+    font-size: 8px;
+    letter-spacing: 1px;
+  }
+
+  .hero {
+    padding: 75px 0;
+  }
+
+  .hero p {
+    font-size: 16px;
+  }
+
+  .archive-heading h2 {
+    font-size: 19px;
+  }
+
+  .blog-form {
+    padding: 25px;
+  }
+}
