@@ -14,7 +14,12 @@ const getBlogs = async (req, res) => {
 // CREATE BLOG
 const createBlog = async (req, res) => {
   try {
-    const { newTitle, newContent } = req.body;
+    const {
+      newTitle,
+      newContent,
+      authorId,
+      authorName,
+    } = req.body;
 
     if (!newTitle || !newContent) {
       return res.status(400).json({
@@ -25,6 +30,8 @@ const createBlog = async (req, res) => {
     const blog = await Blog.create({
       newTitle,
       newContent,
+      authorId: authorId || "anonymous",
+      authorName: authorName || "Unknown Author",
     });
 
     res.status(201).json(blog);

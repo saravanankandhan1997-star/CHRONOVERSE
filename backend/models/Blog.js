@@ -11,6 +11,14 @@ const blogSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
+  authorId: {
+    type: String,
+    default: "anonymous",
+  },
+  authorName: {
+    type: String,
+    default: "Unknown Author",
+  },
   date: {
     type: Date,
     default: Date.now,

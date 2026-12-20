@@ -7,7 +7,20 @@ import {
   Heart,
   Shield,
   X,
+  LogIn,
+  User,
 } from "lucide-react";
+
+import {
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged,
+  updateProfile,
+} from "firebase/auth";
+
+import { auth } from "./firebase";
+import Navbar from "./components/Navbar";
 
 import {
   getBlogs,
@@ -19,21 +32,57 @@ import "./index.css";
 
 function App() {
   const [blogs, setBlogs] = useState([]);
+  const [user, setUser] = useState(null);
+  const [authReady, setAuthReady] = useState(false);
+
   const [showForm, setShowForm] = useState(false);
+  const [showAuth, setShowAuth] = useState(false);
+  const [isSignup, setIsSignup] = useState(false);
+
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [search, setSearch] = useState("");
+
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [authLoading, setAuthLoading] = useState(false);
 
-  // Fetch blogs from MongoDB
+  // FIREBASE AUTH STATE
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+      setAuthReady(true);
+    });
+
+    return () => unsubscribe();
+  }, []);
+
+  // FETCH BLOGS
   const fetchBlogs = async () => {
     try {
       const response = await getBlogs();
-      setBlogs(response.data);
+      const data = response.data;
+
+      const blogList = Array.isArray(data)
+        ? data
+        : Array.isArray(data?.blogs)
+          ? data.blogs
+          : null;
+
+      if (blogList === null) {
+        console.error("Invalid blog API response:", data);
+        setBlogs([]);
+        return;
+      }
+
+      setBlogs(blogList);
     } catch (error) {
       console.error("Fetch Error:", error);
-      alert("Unable to load blogs. Please check backend.");
+      setBlogs([]);
     } finally {
       setLoading(false);
     }
@@ -43,16 +92,81 @@ function App() {
     fetchBlogs();
   }, []);
 
-  // Search blogs
+  // SIGNUP / LOGIN
+  const handleAuth = async (e) => {
+    e.preventDefault();
+
+    try {
+      setAuthLoading(true);
+
+      if (isSignup) {
+        if (!name.trim()) {
+          alert("Please enter your name.");
+          return;
+        }
+
+        const result = await createUserWithEmailAndPassword(
+          auth,
+          email.trim(),
+          password
+        );
+
+        await updateProfile(result.user, {
+          displayName: name.trim(),
+        });
+
+        setUser(result.user);
+
+        alert("Account created successfully!");
+      } else {
+        await signInWithEmailAndPassword(
+          auth,
+          email.trim(),
+          password
+        );
+
+        alert("Login successful!");
+      }
+
+      setName("");
+      setEmail("");
+      setPassword("");
+      setShowAuth(false);
+    } catch (error) {
+      console.error("Authentication Error:", error);
+      alert(error.message);
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  // LOGOUT
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      setShowForm(false);
+      alert("Logged out successfully.");
+    } catch (error) {
+      console.error("Logout Error:", error);
+      alert("Unable to logout.");
+    }
+  };
+
+  // SEARCH
   const filteredBlogs = blogs.filter((blog) =>
-    blog.newTitle
-      ?.toLowerCase()
-      .includes(search.toLowerCase())
+    blog.newTitle?.toLowerCase().includes(search.toLowerCase())
   );
 
-  // Create blog
+  // CREATE BLOG
   const addBlog = async (e) => {
     e.preventDefault();
+
+    if (!user) {
+      alert("Please login to publish your story.");
+      setShowForm(false);
+      setShowAuth(true);
+      return;
+    }
 
     if (!title.trim() || !content.trim()) {
       alert("Please enter title and content.");
@@ -65,6 +179,8 @@ function App() {
       const response = await createBlog({
         newTitle: title.trim(),
         newContent: content.trim(),
+        authorId: user.uid,
+        authorName: user.displayName || user.email,
       });
 
       setBlogs((previous) => [
@@ -75,16 +191,18 @@ function App() {
       setTitle("");
       setContent("");
       setShowForm(false);
-
+      alert("Archive saved successfully!");
     } catch (error) {
       console.error("Create Error:", error);
-      alert("Unable to save blog.");
+      alert(
+        error.response?.data?.message || "Unable to save blog."
+      );
     } finally {
       setSaving(false);
     }
   };
 
-  // Like blog
+  // LIKE BLOG
   const handleLike = async (id) => {
     try {
       const response = await likeBlog(id);
@@ -94,32 +212,52 @@ function App() {
           blog._id === id ? response.data : blog
         )
       );
-
     } catch (error) {
       console.error("Like Error:", error);
       alert("Unable to like this blog.");
     }
   };
 
+  if (!authReady) {
+    return (
+      <div className="app">
+        <div className="empty-state">
+          <Clock size={35} />
+          <h3>INITIALIZING TIMELINE SYSTEM...</h3>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="app">
 
-      {/* NAVBAR */}
-      <nav className="navbar">
-        <div className="brand">
-          <Clock size={28} />
-          <span>CHRONOVERSE</span>
-        </div>
+      {/* NAVBAR COMPONENT */}
+      <Navbar
+        user={user}
+        onLogout={handleLogout}
+      />
 
-        <div className="nav-status">
-          <span className="status-dot"></span>
-          TIMELINE SYSTEM ACTIVE
+      {/* LOGIN BUTTON WHEN LOGGED OUT */}
+      {!user && (
+        <div className="guest-login">
+          <button
+            type="button"
+            className="create-btn"
+            onClick={() => {
+              setIsSignup(false);
+              setShowAuth(true);
+            }}
+          >
+            <LogIn size={16} />
+            LOGIN
+          </button>
         </div>
-      </nav>
+      )}
 
       <main className="container">
 
-        {/* HERO SECTION */}
+        {/* HERO */}
         <section className="hero">
           <div className="classified">
             <Shield size={15} />
@@ -138,16 +276,29 @@ function App() {
             Every memory deserves a place in time.
           </p>
 
-          <button
-            className="create-btn"
-            onClick={() => setShowForm(true)}
-          >
-            <Plus size={18} />
-            CREATE NEW ENTRY
-          </button>
+          {user ? (
+            <button
+              className="create-btn"
+              onClick={() => setShowForm(true)}
+            >
+              <Plus size={18} />
+              CREATE NEW ENTRY
+            </button>
+          ) : (
+            <button
+              className="create-btn"
+              onClick={() => {
+                setIsSignup(true);
+                setShowAuth(true);
+              }}
+            >
+              <User size={18} />
+              JOIN THE ARCHIVES
+            </button>
+          )}
         </section>
 
-        {/* ARCHIVE SECTION */}
+        {/* ARCHIVES */}
         <section className="archive">
 
           <div className="archive-heading">
@@ -177,7 +328,6 @@ function App() {
 
           {/* BLOG CARDS */}
           <div className="blog-grid">
-
             {loading ? (
               <p>Loading timeline records...</p>
             ) : (
@@ -203,22 +353,22 @@ function App() {
                       onClick={() => handleLike(blog._id)}
                     >
                       <Heart size={17} />
-                      {blog.likes}
+                      {blog.likes || 0}
                     </button>
                   </div>
+
+                  <p className="blog-author">
+                    ARCHIVED BY: {blog.authorName || "Unknown Author"}
+                  </p>
                 </article>
               ))
             )}
-
           </div>
 
-          {/* EMPTY STATE */}
           {!loading && filteredBlogs.length === 0 && (
             <div className="empty-state">
               <Clock size={35} />
-
               <h3>NO TIMELINE RECORDS FOUND</h3>
-
               <p>
                 Your archive is waiting for its first story.
               </p>
@@ -228,15 +378,91 @@ function App() {
         </section>
       </main>
 
+      {/* AUTH MODAL */}
+      {showAuth && (
+        <div className="modal-overlay">
+          <form
+            className="blog-form"
+            onSubmit={handleAuth}
+          >
+            <button
+              type="button"
+              className="close-btn"
+              onClick={() => setShowAuth(false)}
+            >
+              <X />
+            </button>
+
+            <span className="section-label">
+              TVA IDENTITY VERIFICATION
+            </span>
+
+            <h2>
+              {isSignup ? "Create Your Account" : "Welcome Back"}
+            </h2>
+
+            {isSignup && (
+              <input
+                type="text"
+                placeholder="Your name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+              />
+            )}
+
+            <input
+              type="email"
+              placeholder="Email address"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+
+            <input
+              type="password"
+              placeholder="Password (minimum 6 characters)"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              minLength={6}
+              required
+            />
+
+            <button
+              className="create-btn"
+              type="submit"
+              disabled={authLoading}
+            >
+              {authLoading
+                ? "PLEASE WAIT..."
+                : isSignup
+                  ? "CREATE ACCOUNT"
+                  : "LOGIN"}
+            </button>
+
+            <p>
+              {isSignup
+                ? "Already have an account?"
+                : "New to CHRONOVERSE?"}
+              {" "}
+              <button
+                type="button"
+                onClick={() => setIsSignup(!isSignup)}
+              >
+                {isSignup ? "Login" : "Sign up"}
+              </button>
+            </p>
+          </form>
+        </div>
+      )}
+
       {/* CREATE BLOG MODAL */}
       {showForm && (
         <div className="modal-overlay">
-
           <form
             className="blog-form"
             onSubmit={addBlog}
           >
-
             <button
               type="button"
               className="close-btn"
@@ -274,7 +500,6 @@ function App() {
               <Plus size={18} />
               {saving ? "SAVING..." : "SAVE ENTRY"}
             </button>
-
           </form>
         </div>
       )}

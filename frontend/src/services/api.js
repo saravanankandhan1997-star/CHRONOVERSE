@@ -1,7 +1,8 @@
+
 import axios from "axios";
 
 const API = axios.create({
-  baseURL: import.meta.env.VITE_API_URL,
+  baseURL: "https://chronoverse-backend-rr8z.onrender.com/api/blogs",
 });
 
 export const getBlogs = () => API.get("/");
